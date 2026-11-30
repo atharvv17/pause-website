@@ -1,7 +1,7 @@
 // Pause — The Keeper. Netlify Function (free tier). No n8n.
 // Env vars (Netlify → Site configuration → Environment variables):
 //   LLM_API_KEY        required. Free Gemini key from https://aistudio.google.com/apikey
-//   LLM_MODEL          optional. Default: gemini-2.5-flash
+//   LLM_MODEL          optional. Default: gemini-3.8-flash
 //   LLM_BASE_URL       optional. Any OpenAI-compatible endpoint. Default: Gemini.
 //   SHEET_WEBHOOK_URL  optional. Google Apps Script web app URL that saves enquiries.
 //   ALLOWED_ORIGINS    optional. Comma list. Default: pauselife.club + www.
@@ -50,7 +50,7 @@ async function callModel(messages) {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.LLM_API_KEY },
     body: JSON.stringify({
-      model: process.env.LLM_MODEL || "gemini-2.5-flash",
+      model: process.env.LLM_MODEL || "gemini-3.8-flash",
       messages, tools: TOOLS, temperature: 0.5, max_tokens: 600
     })
   });
