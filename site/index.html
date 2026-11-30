@@ -590,7 +590,72 @@ h1 em,h2 em,h3 em,h4 em{font-style:normal;color:var(--laterite);}
   .h-head{flex-direction:column;align-items:flex-start;}
   .h-realm .im{aspect-ratio:4/3;}
 }
-h1,h2,h3{text-wrap:balance;}/* v3: no yellow cards; outlined logo */.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}.brand{display:inline-flex;align-items:center;}.brand .brand-logo{height:19px;width:auto;display:block;}.footer .brand .brand-logo{height:24px;}.jcard,.jcard .body{background:#FBF7F1;}.jcard{border:1px solid var(--line);}.offer-card{background:#FBF7F1;border:1px solid var(--line);}.h-realm .im{background:#EDE4D8;}.h-word{background:#141F4D url('https://atharvv17.github.io/pause-website/media/brand/ground-navy.jpg') center/cover;}.h-word p{color:var(--cream);}.h-word span{color:var(--temple);}.quote{background:#FBF7F1;border:1px solid var(--line);}</style></head><body><div class="pageframe" aria-hidden="true"></div>
+h1,h2,h3{text-wrap:balance;}/* v3: no yellow cards; outlined logo */.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}.brand{display:inline-flex;align-items:center;}.brand .brand-logo{height:19px;width:auto;display:block;}.footer .brand .brand-logo{height:24px;}.jcard,.jcard .body{background:#FBF7F1;}.jcard{border:1px solid var(--line);}.offer-card{background:#FBF7F1;border:1px solid var(--line);}.h-realm .im{background:#EDE4D8;}.h-word{background:#141F4D url('https://atharvv17.github.io/pause-website/media/brand/ground-navy.jpg') center/cover;}.h-word p{color:var(--cream);}.h-word span{color:var(--temple);}.quote{background:#FBF7F1;border:1px solid var(--line);}</style><style id="pv4">/* ===== Pause · Inner pages v4 — same brand world as the homepage ===== */
+.page:not([data-route="home"]){background:var(--linen);}
+/* labels: spaced capitals, no rule */
+.eyebrow{font-size:12.5px;letter-spacing:.32em;}
+.eyebrow::before{display:none;}
+/* page heads on night-water velvet */
+.page-head{background:#141F4D url('https://atharvv17.github.io/pause-website/media/brand/ground-navy.jpg') center/cover;color:var(--cream);padding:clamp(150px,18vw,200px) 0 clamp(64px,8vw,96px);}
+.page-head:not(.lush) .scene{display:none;}
+.page-head::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27><filter id=%27n%27><feTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/></filter><rect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/></svg>");}
+.page-head .eyebrow{color:var(--temple);}
+.page-head h1{color:var(--cream);font-weight:400;font-size:clamp(44px,6.4vw,92px);line-height:1;letter-spacing:-.025em;margin:16px 0 20px;text-wrap:balance;}
+.page-head h1 em{color:var(--temple);font-style:normal;}
+.page-head p{color:rgba(243,230,207,.86);font-size:clamp(17px,1.3vw,19px);font-weight:400;}
+.page-head .ph-meta,.page-head .ph-meta *{color:rgba(243,230,207,.8);}
+/* destination & house heads: warm golden-hour photo */
+.page-head.lush{min-height:clamp(520px,76vh,760px);display:flex;align-items:flex-end;}
+.page-head.lush .wrap{width:100%;}
+.page-head.lush .scene .ph,.page-head.lush .scene img{filter:sepia(.3) saturate(.88) contrast(1.05) brightness(.94);}
+.page-head.lush .scene::after{background:linear-gradient(180deg,rgba(43,26,23,.38) 0%,rgba(43,26,23,.12) 40%,rgba(30,14,8,.84) 100%);}
+/* imagery graded warm, like the homepage */
+.page:not([data-route="home"]) .media .ph,.page:not([data-route="home"]) .itin-img .ph,.page:not([data-route="home"]) .g .ph,.page:not([data-route="home"]) .vg .ph,.page:not([data-route="home"]) .feature-media .ph{filter:sepia(.22) saturate(.92) contrast(1.03);}
+/* closing invitation, as on the homepage */
+.cta-band{background:#141F4D url('https://atharvv17.github.io/pause-website/media/brand/ground-navy.jpg') center/cover;border-radius:0;margin:0;}
+.cta-band .scene{display:none;}
+.cta-band .inner{background:none;border:0;box-shadow:none;max-width:720px;}
+.cta-band .inner:before{width:40px;height:37px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cg fill='%23C9A45C'%3E%3Crect x='2' y='3.5' width='6' height='17' rx='2.4'/%3E%3Cpath d='M12.2 4.1c0-1 1.1-1.6 2-1l10.2 6.9c.8.5.8 1.7 0 2.2l-10.2 6.9c-.9.6-2 0-2-1V4.1Z'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;}
+.cta-band h2{color:var(--cream);font-weight:400;font-size:clamp(42px,5vw,72px);text-wrap:balance;}
+.cta-band h2 em{color:var(--temple);font-style:normal;}
+.cta-band p{color:rgba(243,230,207,.85);}
+.cta-band .eyebrow{color:var(--temple);}
+.cta-band .btn--brass{background:var(--sindoor);border-color:var(--sindoor);color:var(--cream);}
+/* bands and panels */
+.proof,.info-panel{background:#141F4D url('https://atharvv17.github.io/pause-website/media/brand/ground-navy.jpg') center/cover;}
+.proof .num,.proof .num *{color:var(--cream);}
+.proof .num em,.proof .num span{color:var(--temple);}
+.proof .lab{color:rgba(243,230,207,.75);}
+section[style*="paper2"]{background:#EFE7DC !important;}
+/* cards and side panels: linen with a fine line */
+.jr-card,.ocard,.guarantee,.dp-pop{background:#FBF7F1;border:1px solid var(--line);border-radius:var(--r);box-shadow:none;}
+.jr-card h3,.ocard h3{color:var(--umber);}
+.jr-price,.jr-price *{color:var(--kattha);}
+.jcard .pkg-dur{background:rgba(43,26,23,.62);}
+/* tabs and filters */
+.pkg-tab,.jchip{background:transparent;border:1px solid rgba(43,26,23,.25);color:var(--umber);border-radius:100px;}
+.pkg-tab.active,.jchip.active{background:var(--kattha);border-color:var(--kattha);color:var(--cream);}
+.pkg-tab.active *{color:var(--cream);}
+.filter-note{background:var(--kattha);}
+/* itinerary and tables: roman labels */
+.itin-day-label{font-style:normal;font-size:12.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--laterite);}
+.rate-table thead th{background:var(--kattha);color:var(--cream);}
+.rate-table tbody td:first-child{font-style:normal;color:var(--umber);}
+.vibe-quote p{font-style:normal;}
+.mq{background:var(--kattha);}
+/* forms */
+.inp input,.inp select,.inp textarea,.inp.datepick .dp-trigger{background:#FBF7F1;border-color:var(--line);}
+.dp-done,.dp-prev:hover,.dp-next:hover{background:var(--kattha);}
+.page-head.lush .scene{inset:0;height:auto;aspect-ratio:auto;transform:none;}
+.jr-card h3{line-height:1.08;}
+/* closing band before the night footer sits on sindoor velvet */
+.cta-band{background:#842110 url('https://atharvv17.github.io/pause-website/media/brand/ground-sindoor.jpg') center/cover;}
+.cta-band p{color:#F0DCC6;}
+.cta-band .btn--brass{background:var(--cream);border-color:var(--cream);color:var(--kattha);}
+.cta-band .btn--brass:hover{background:#FBEFD9;color:var(--sindoor);}
+
+</style>
+</head><body><div class="pageframe" aria-hidden="true"></div>
 <nav class="nav" id="nav"><div class="nav-inner">
   <a href="#home" class="brand"><svg class="brand-logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 4991 745"><g fill="currentColor"><g transform="translate(-73.5,-128.7) scale(36.765)"><rect x="2" y="3.5" width="6" height="17" rx="2.4"/><path d="M12.2 4.1c0-1 1.1-1.6 2-1l10.2 6.9c.8.5.8 1.7 0 2.2l-10.2 6.9c-.9.6-2 0-2-1V4.1Z"/></g><g transform="translate(1295.9,0)"><path d="M208 540Q208 570 215.0 585.5Q222 601 244.5 607.0Q267 613 312 613Q315 613 315.0 619.0Q315 625 312 625Q280 625 242.5 624.0Q205 623 161 623Q126 623 94.0 624.0Q62 625 37 625Q34 625 34.0 619.0Q34 613 37 613Q70 613 86.0 608.0Q102 603 107.5 588.0Q113 573 113 544V81Q113 52 107.5 37.5Q102 23 86.0 17.5Q70 12 37 12Q34 12 34.0 6.0Q34 0 37 0Q62 0 93.5 1.5Q125 3 160 3Q184 3 222.5 0.0Q261 -3 297 -3Q358 -3 405.5 13.5Q453 30 481.0 66.0Q509 102 511 161Q512 213 493.0 251.0Q474 289 441.5 313.5Q409 338 370.0 350.5Q331 363 292 363Q281 363 268.5 362.0Q256 361 244 358Q241 357 242.0 350.5Q243 344 247 345Q255 347 265.0 348.0Q275 349 282 349Q315 349 343.0 331.0Q371 313 388.5 276.0Q406 239 406 183Q406 130 389.0 93.0Q372 56 341.5 36.5Q311 17 267 17Q244 17 231.0 21.5Q218 26 213.0 40.0Q208 54 208 83Z"/><path d="M868.0 380 881.0 355H1161.0L1168.0 380ZM1400.0 613Q1404.0 613 1404.0 619.0Q1404.0 625 1400.0 625Q1370.0 625 1338.5 623.0Q1307.0 621 1278.0 621Q1245.0 621 1220.5 623.0Q1196.0 625 1166.0 625Q1162.0 625 1162.0 619.0Q1162.0 613 1166.0 613Q1211.0 613 1220.0 597.0Q1229.0 581 1205.0 534L996.0 109L1037.0 42L839.0 488Q813.0 549 837.5 581.0Q862.0 613 921.0 613Q926.0 613 926.0 619.0Q926.0 625 921.0 625Q891.0 625 866.0 623.0Q841.0 621 803.0 621Q765.0 621 742.5 623.0Q720.0 625 687.0 625Q683.0 625 683.0 619.0Q683.0 613 687.0 613Q714.0 613 733.5 602.0Q753.0 591 772.0 561.5Q791.0 532 814.0 479L1029.0 -6Q1031.0 -9 1038.0 -9.0Q1045.0 -9 1046.0 -6L1291.0 488Q1314.0 536 1332.0 563.5Q1350.0 591 1366.0 602.0Q1382.0 613 1400.0 613Z"/><path d="M2111.0 122Q2111.0 70 2087.5 41.0Q2064.0 12 2020.0 12Q2018.0 12 2018.0 6.0Q2018.0 0 2020.0 0Q2045.0 0 2070.5 1.5Q2096.0 3 2126.0 3Q2152.0 3 2177.5 1.5Q2203.0 0 2224.0 0Q2226.0 0 2226.0 6.0Q2226.0 12 2224.0 12Q2184.0 12 2163.0 41.0Q2142.0 70 2142.0 122V402Q2142.0 475 2111.5 528.0Q2081.0 581 2026.0 610.0Q1971.0 639 1897.0 639Q1824.0 639 1767.0 610.5Q1710.0 582 1678.5 529.0Q1647.0 476 1647.0 403V81Q1647.0 52 1641.5 37.5Q1636.0 23 1619.5 17.5Q1603.0 12 1571.0 12Q1568.0 12 1568.0 6.0Q1568.0 0 1571.0 0Q1596.0 0 1627.5 1.5Q1659.0 3 1694.0 3Q1731.0 3 1762.0 1.5Q1793.0 0 1818.0 0Q1821.0 0 1821.0 6.0Q1821.0 12 1818.0 12Q1785.0 12 1769.0 18.0Q1753.0 24 1747.5 39.0Q1742.0 54 1742.0 83V368Q1742.0 490 1792.5 547.0Q1843.0 604 1930.0 604Q2015.0 604 2063.0 551.5Q2111.0 499 2111.0 403Z"/><path d="M2545.0 107Q2545.0 146 2565.0 174.5Q2585.0 203 2616.5 226.0Q2648.0 249 2683.0 271Q2721.0 294 2755.5 320.0Q2790.0 346 2812.5 379.5Q2835.0 413 2835.0 461Q2835.0 513 2808.0 552.5Q2781.0 592 2733.5 614.5Q2686.0 637 2622.0 637Q2595.0 637 2565.5 632.0Q2536.0 627 2510.5 618.0Q2485.0 609 2469.0 599Q2465.0 596 2462.5 592.0Q2460.0 588 2459.0 580L2453.0 429Q2452.0 424 2457.5 423.5Q2463.0 423 2464.0 427Q2476.0 457 2492.5 490.5Q2509.0 524 2531.0 552.0Q2553.0 580 2581.5 597.5Q2610.0 615 2647.0 615Q2673.0 615 2696.0 606.0Q2719.0 597 2734.0 574.5Q2749.0 552 2749.0 513Q2749.0 466 2727.5 432.5Q2706.0 399 2673.0 374.0Q2640.0 349 2604.0 327Q2569.0 304 2537.0 280.0Q2505.0 256 2484.5 224.5Q2464.0 193 2464.0 148Q2464.0 93 2494.0 58.0Q2524.0 23 2570.5 6.0Q2617.0 -11 2666.0 -11Q2699.0 -11 2733.0 -5.0Q2767.0 1 2791.0 12Q2800.0 15 2803.0 20.0Q2806.0 25 2806.0 31L2808.0 166Q2808.0 170 2803.5 171.0Q2799.0 172 2797.0 169Q2792.0 154 2782.0 127.5Q2772.0 101 2754.0 74.0Q2736.0 47 2709.0 28.0Q2682.0 9 2643.0 9Q2613.0 9 2591.0 21.0Q2569.0 33 2557.0 54.5Q2545.0 76 2545.0 107Z"/><path d="M3504.0 625H3070.0Q3067.0 625 3067.0 619.0Q3067.0 613 3070.0 613Q3103.0 613 3119.0 608.0Q3135.0 603 3140.5 588.0Q3146.0 573 3146.0 544V81Q3146.0 52 3140.5 37.5Q3135.0 23 3119.0 17.5Q3103.0 12 3070.0 12Q3067.0 12 3067.0 6.0Q3067.0 0 3070.0 0H3486.0Q3496.0 0 3496.0 9L3498.0 139Q3498.0 141 3493.0 141.5Q3488.0 142 3486.0 139Q3475.0 82 3440.0 54.0Q3405.0 26 3348.0 26H3307.0Q3282.0 26 3267.5 31.5Q3253.0 37 3247.0 49.5Q3241.0 62 3241.0 83V540Q3241.0 561 3246.5 574.5Q3252.0 588 3264.0 593.5Q3276.0 599 3298.0 599H3347.0Q3415.0 599 3457.0 566.5Q3499.0 534 3517.0 470Q3518.0 467 3523.5 468.0Q3529.0 469 3529.0 471Q3525.0 499 3522.0 538.0Q3519.0 577 3519.0 610Q3519.0 625 3504.0 625ZM3448.0 399Q3448.0 357 3420.0 335.0Q3392.0 313 3336.0 313H3196.0V287H3337.0Q3393.0 287 3420.0 268.0Q3447.0 249 3447.0 213Q3447.0 210 3452.5 210.0Q3458.0 210 3458.0 213Q3458.0 245 3457.5 263.0Q3457.0 281 3457.0 300Q3457.0 324 3458.5 347.5Q3460.0 371 3460.0 399Q3460.0 401 3454.0 401.0Q3448.0 401 3448.0 399Z"/></g></g></svg><span class="sr-only">Pause</span></a>
   <div class="nav-links" id="navlinks">
