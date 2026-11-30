@@ -1,7 +1,8 @@
 // Pause — The Keeper. Netlify Function (free tier). No n8n.
 // Env vars (Netlify → Site configuration → Environment variables):
 //   LLM_API_KEY        required. Free Gemini key from https://aistudio.google.com/apikey
-//   LLM_MODEL          optional. Default: gemini-3.8-flash
+//   LLM_MODELS         optional. Comma list tried in order. Default: gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash
+//                      (free tier: the two Flash Lite models allow 500 requests a day each)
 //   LLM_BASE_URL       optional. Any OpenAI-compatible endpoint. Default: Gemini.
 //   SHEET_WEBHOOK_URL  optional. Google Apps Script web app URL that saves enquiries.
 //   ALLOWED_ORIGINS    optional. Comma list. Default: pauselife.club + www.
@@ -44,24 +45,26 @@ function json(body, status, origin) {
   });
 }
 
+const MODELS = (process.env.LLM_MODELS || process.env.LLM_MODEL ||
+  "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.8-flash").split(",").map(m => m.trim()).filter(Boolean);
+
 async function callModel(messages) {
   const base = (process.env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, "");
-  let r;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    r = await fetch(base + "/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.LLM_API_KEY },
-      body: JSON.stringify({
-        model: process.env.LLM_MODEL || "gemini-3.8-flash",
-        messages, tools: TOOLS, temperature: 0.5, max_tokens: 600
-      })
-    });
-    if (r.status !== 429 && r.status !== 503) break; // retry once if Gemini is busy
-    await new Promise(res => setTimeout(res, 1000));
+  let lastErr;
+  for (const model of MODELS) { // move to the next free model when one is busy or out of quota
+    try {
+      const r = await fetch(base + "/chat/completions", {
+        method: "POST",
+        signal: AbortSignal.timeout(9000),
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.LLM_API_KEY },
+        body: JSON.stringify({ model, messages, tools: TOOLS, temperature: 0.5, max_tokens: 600 })
+      });
+      if (!r.ok) { lastErr = new Error("LLM " + model + " " + r.status + ": " + (await r.text()).slice(0, 200)); console.warn(lastErr.message); continue; }
+      const d = await r.json();
+      return d.choices[0].message;
+    } catch (e) { lastErr = e; console.warn("LLM " + model + " failed:", e.message); }
   }
-  if (!r.ok) throw new Error("LLM " + r.status + ": " + (await r.text()).slice(0, 300));
-  const d = await r.json();
-  return d.choices[0].message;
+  throw lastErr || new Error("No model available");
 }
 
 async function saveEnquiry(args, sessionId, page) {
@@ -99,28 +102,43 @@ export default async (req) => {
   const messages = [{ role: "system", content: SYSTEM_PROMPT }, ...history];
   let saved = false;
 
+  let msg;
   try {
-    for (let i = 0; i < 3; i++) {
-      const msg = await callModel(messages);
-      const calls = msg.tool_calls || [];
-      if (!calls.length) return json({ reply: (msg.content || "").trim() || "I'm here. Could you say that once more?", saved }, 200, origin);
-      messages.push({ role: "assistant", content: msg.content || "", tool_calls: calls });
-      for (const c of calls) {
-        let result = "unknown tool";
-        if (c.function && c.function.name === "save_enquiry") {
-          let args = {};
-          try { args = JSON.parse(c.function.arguments || "{}"); } catch {}
-          result = await saveEnquiry(args, sessionId, page);
-          saved = saved || result === "saved";
-        }
-        messages.push({ role: "tool", tool_call_id: c.id, content: result });
-      }
-    }
-    return json({ reply: "Thank you. A Pathmaker will be in touch shortly.", saved }, 200, origin);
+    msg = await callModel(messages);
   } catch (e) {
-    console.error(e);
-    return json({ reply: "I've lost the thread for a moment. Please try again shortly.", error: true }, 200, origin);
+    console.error("All models unavailable:", e.message);
+    return json(await offlineReply(history, sessionId, page), 200, origin);
   }
+
+  const calls = (msg.tool_calls || []).filter(c => c.function && c.function.name === "save_enquiry");
+  if (!calls.length) return json({ reply: (msg.content || "").trim() || "I'm here. Could you say that once more?", saved }, 200, origin);
+
+  // Save straight away and answer without a second model call (saves free-tier quota)
+  let args = {};
+  try { args = JSON.parse(calls[0].function.arguments || "{}"); } catch {}
+  saved = (await saveEnquiry(args, sessionId, page)) === "saved";
+  const first = String(args.name || "").trim().split(/\s+/)[0];
+  return json({ reply: "Thank you" + (first ? ", " + first : "") + ". A Pathmaker will be in touch within a day with a first proposal. Is there anything else you would like them to know?", saved }, 200, origin);
 };
+
+// When every model is busy: keep the guest moving and still capture the enquiry.
+const OFFLINE_SAVED = "Thank you. Your note is with a Pathmaker, who will write to you personally within a day.";
+async function offlineReply(history, sessionId, page) {
+  const userText = history.filter(m => m.role === "user").map(m => m.content);
+  const all = userText.join(" \n ");
+  const email = (all.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/) || [])[0];
+  const alreadySaved = history.some(m => m.role === "assistant" && m.content === OFFLINE_SAVED);
+  if (email && !alreadySaved) {
+    const phone = (all.match(/\+?\d[\d\s-]{7,}\d/) || [])[0] || "";
+    await saveEnquiry({ email, whatsapp: phone, interest: "Not sure", notes: "Saved while the AI was busy. Guest wrote: " + userText.join(" | ").slice(0, 1500) }, sessionId, page);
+    return { reply: OFFLINE_SAVED, saved: true };
+  }
+  if (alreadySaved) {
+    const e2 = email || "";
+    await saveEnquiry({ email: e2, notes: "Follow-up while the AI was busy: " + userText[userText.length - 1].slice(0, 1000) }, sessionId, page);
+    return { reply: "Noted. I have added that for your Pathmaker." };
+  }
+  return { reply: "The Keeper is attending to many guests at this moment. Leave your name, email and what you have in mind, and a Pathmaker will write to you personally within a day." };
+}
 
 export const config = { path: "/api/keeper" };
