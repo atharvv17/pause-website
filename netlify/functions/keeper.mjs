@@ -46,14 +46,19 @@ function json(body, status, origin) {
 
 async function callModel(messages) {
   const base = (process.env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, "");
-  const r = await fetch(base + "/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.LLM_API_KEY },
-    body: JSON.stringify({
-      model: process.env.LLM_MODEL || "gemini-3.8-flash",
-      messages, tools: TOOLS, temperature: 0.5, max_tokens: 600
-    })
-  });
+  let r;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    r = await fetch(base + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.LLM_API_KEY },
+      body: JSON.stringify({
+        model: process.env.LLM_MODEL || "gemini-3.8-flash",
+        messages, tools: TOOLS, temperature: 0.5, max_tokens: 600
+      })
+    });
+    if (r.status !== 429 && r.status !== 503) break; // retry once if Gemini is busy
+    await new Promise(res => setTimeout(res, 1000));
+  }
   if (!r.ok) throw new Error("LLM " + r.status + ": " + (await r.text()).slice(0, 300));
   const d = await r.json();
   return d.choices[0].message;
