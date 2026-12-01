@@ -141,6 +141,7 @@ export async function igToken() {
 export async function refreshIgToken() {
   const cur = await igToken();
   if (!cur) return "no token";
+  if (!cur.startsWith("IG")) return "system-user token, never expires";
   const r = await fetch("https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=" + encodeURIComponent(cur));
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.access_token) throw new Error("Instagram token refresh failed: " + ((d.error && d.error.message) || r.status));
@@ -163,7 +164,10 @@ export async function sendWhatsApp(to, text) {
 export async function sendInstagram(igsid, text) {
   const tok = await igToken();
   if (!tok) throw new Error("Instagram isn't connected yet (IG_TOKEN missing).");
-  const r = await fetch(`https://graph.instagram.com/${V()}/me/messages`, {
+  const igLogin = tok.startsWith("IG");
+  if (!igLogin && !process.env.IG_ID) throw new Error("Instagram isn't connected yet (IG_ID missing).");
+  const url = igLogin ? `https://graph.instagram.com/${V()}/me/messages` : `https://graph.facebook.com/${V()}/${process.env.IG_ID}/messages`;
+  const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },
     body: JSON.stringify({ recipient: { id: igsid }, message: { text } })
@@ -177,7 +181,8 @@ export async function igProfile(igsid) {
   const tok = await igToken();
   if (!tok) return {};
   try {
-    const r = await fetch(`https://graph.instagram.com/${V()}/${igsid}?fields=name,username`, { headers: { Authorization: "Bearer " + tok } });
+    const host = tok.startsWith("IG") ? "graph.instagram.com" : "graph.facebook.com";
+    const r = await fetch(`https://${host}/${V()}/${igsid}?fields=name,username`, { headers: { Authorization: "Bearer " + tok } });
     return r.ok ? await r.json() : {};
   } catch { return {}; }
 }
