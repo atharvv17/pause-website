@@ -94,7 +94,17 @@
   var form = root.querySelector(".pk-form");
   var input = root.querySelector(".pk-in");
   var send = root.querySelector(".pk-send");
-  var busy = false, started = false;
+  var busy = false, started = false, done = false;
+  try { done = sessionStorage.getItem("pause_keeper_done") === "1"; } catch (e) {}
+
+  // Once the enquiry is saved, the conversation is closed
+  function lock() {
+    done = true;
+    try { sessionStorage.setItem("pause_keeper_done", "1"); } catch (e) {}
+    chips.innerHTML = "";
+    input.value = ""; input.disabled = true; send.disabled = true;
+    input.placeholder = "Your Pathmaker will be in touch";
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -127,7 +137,7 @@
 
   function ask(text) {
     text = (text || "").trim();
-    if (!text || busy) return;
+    if (!text || busy || done) return;
     chips.innerHTML = "";
     add(text, "me");
     input.value = "";
@@ -148,21 +158,27 @@
         if (!data.error) history.push({ role: "assistant", content: reply });
         else history.pop();
         t.innerHTML = fmt(reply);
+        if (data && data.done) lock();
       })
       .catch(function () {
         history.pop();
         t.innerHTML = fmt("I've lost the thread for a moment. Please try again, or write to us and a Pathmaker will reply personally.");
       })
       .then(function () {
-        busy = false; send.disabled = false; input.focus();
+        busy = false;
+        if (!done) { send.disabled = false; input.focus(); }
         log.scrollTop = log.scrollHeight;
       });
   }
 
   function open() {
     root.classList.add("open");
-    if (!started) { started = true; add(GREETING, "bot"); history.push({ role: "assistant", content: GREETING }); renderChips(); }
-    setTimeout(function () { input.focus(); }, 250);
+    if (!started) {
+      started = true;
+      if (done) { add("Your enquiry is with a Pathmaker, who will be in touch within a day. All you do now is show up.", "bot"); lock(); }
+      else { add(GREETING, "bot"); history.push({ role: "assistant", content: GREETING }); renderChips(); }
+    }
+    if (!done) setTimeout(function () { input.focus(); }, 250);
   }
   function close() { root.classList.remove("open"); }
 
