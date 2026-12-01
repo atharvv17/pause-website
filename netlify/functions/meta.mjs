@@ -48,7 +48,14 @@ export default async (req) => {
         }
       }
     } else if (body.object === "instagram") {
-      for (const e of body.entry || []) for (const ev of e.messaging || []) {
+      // Messenger-style (entry[].messaging[]) and Unified-login style (entry[].changes[] with field "messages")
+      const events = [];
+      for (const e of body.entry || []) {
+        for (const ev of e.messaging || []) events.push(ev);
+        for (const ch of e.changes || []) if (ch.field === "messages" && ch.value) events.push(ch.value);
+      }
+      if (body.sample && body.sample.field === "messages" && body.sample.value) events.push(body.sample.value); // Meta dashboard test
+      for (const ev of events) {
         const msg = ev.message;
         if (!msg || msg.is_deleted) continue;
         const echo = !!msg.is_echo; // sent from the Pause Instagram app itself
@@ -64,7 +71,7 @@ export default async (req) => {
         const c = await upsertContact({ id: "ig_" + igsid, channel: "instagram", soft, extra });
         const text = msg.text || ((msg.attachments || []).map((a) => "[" + a.type + "]").join(" ")) || "[message]";
         await addMessages(c.id, [{ id: msg.mid, channel: "instagram", dir: echo ? "out" : "in",
-          author: echo ? "you (Instagram app)" : (c.igUsername ? "@" + c.igUsername : "Guest"), text, ts: Number(ev.timestamp) || Date.now() }]);
+          author: echo ? "you (Instagram app)" : (c.igUsername ? "@" + c.igUsername : "Guest"), text, ts: (Number(ev.timestamp) < 1e12 ? Number(ev.timestamp) * 1000 : Number(ev.timestamp)) || Date.now() }]);
       }
     }
   } catch (err) {
