@@ -1,6 +1,10 @@
 [build]
   publish = "site"
 
+[build.environment]
+  # IDs and the API version are not secrets; don't fail the deploy when they appear in code
+  SECRETS_SCAN_OMIT_KEYS = "META_API_VERSION,WA_PHONE_NUMBER_ID,META_APP_ID,IG_CONFIG_ID"
+
 [functions]
   directory = "netlify/functions"
 

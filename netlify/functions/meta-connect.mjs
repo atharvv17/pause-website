@@ -4,7 +4,7 @@
 // subscribe it to message webhooks, and keep the connection in storage (the token never leaves the server).
 import { checkToken, saveIgConnection } from "../lib/crm.mjs";
 
-const V = () => process.env.META_API_VERSION || "v25.0";
+const V = () => process.env.META_API_VERSION || "v23.0";
 const page = (title, body, ok) => new Response(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#141F4D;color:#F3EEE2;font:400 15px/1.6 Jost,system-ui,sans-serif;text-align:center}

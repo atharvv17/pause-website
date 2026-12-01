@@ -27,7 +27,7 @@ export default async (req) => {
       // Meta's Unified login: the account owner grants access; no change of business ownership
       if (!process.env.META_APP_ID || !process.env.IG_CONFIG_ID) return json({ error: "Set META_APP_ID and IG_CONFIG_ID in Netlify first." }, 500);
       const redirect = "https://pauselife.club/api/meta-connect";
-      const url = `https://www.facebook.com/${process.env.META_API_VERSION || "v25.0"}/dialog/oauth?client_id=${process.env.META_APP_ID}` +
+      const url = `https://www.facebook.com/${process.env.META_API_VERSION || "v23.0"}/dialog/oauth?client_id=${process.env.META_APP_ID}` +
         `&redirect_uri=${encodeURIComponent(redirect)}&config_id=${process.env.IG_CONFIG_ID}&response_type=code&override_default_response_type=true` +
         `&state=${encodeURIComponent(signToken(1 / 24))}`;
       return json({ url });
