@@ -135,9 +135,13 @@ const V = () => process.env.META_API_VERSION || "v23.0";
 
 // Instagram tokens last 60 days; ig-refresh.mjs renews weekly and keeps the latest one in storage
 export async function igToken() {
+  const conn = await getJSON("ig_conn", null); // set by /api/meta-connect (Unified login)
+  if (conn && conn.token) return conn.token;
   const saved = await getJSON("ig_token", null);
   return (saved && saved.token) || process.env.IG_TOKEN || "";
 }
+export const igConnection = () => getJSON("ig_conn", null);
+export async function saveIgConnection(c) { await setJSON("ig_conn", c); }
 export async function refreshIgToken() {
   const cur = await igToken();
   if (!cur) return "no token";
@@ -165,8 +169,10 @@ export async function sendInstagram(igsid, text) {
   const tok = await igToken();
   if (!tok) throw new Error("Instagram isn't connected yet (IG_TOKEN missing).");
   const igLogin = tok.startsWith("IG");
-  if (!igLogin && !process.env.IG_ID) throw new Error("Instagram isn't connected yet (IG_ID missing).");
-  const url = igLogin ? `https://graph.instagram.com/${V()}/me/messages` : `https://graph.facebook.com/${V()}/${process.env.IG_ID}/messages`;
+  const conn = await igConnection();
+  const igId = (conn && conn.igId) || process.env.IG_ID;
+  if (!igLogin && !igId) throw new Error("Instagram isn't connected yet. Use Connect Instagram in the Studio.");
+  const url = igLogin ? `https://graph.instagram.com/${V()}/me/messages` : `https://graph.facebook.com/${V()}/${igId}/messages`;
   const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok },

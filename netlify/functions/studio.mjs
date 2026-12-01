@@ -1,7 +1,7 @@
 // Pause Studio API: login, inbox, thread, update a lead, reply on WhatsApp / Instagram.
 // Env: STUDIO_PASSWORD (required). Optional: STUDIO_SECRET, WA_TOKEN, WA_PHONE_NUMBER_ID, IG_TOKEN.
 import { STAGES, WINDOW_MS, listContacts, getContact, getMessages, updateContact, addMessages, msgId,
-  signToken, checkToken, checkPassword, sendWhatsApp, sendInstagram, json } from "../lib/crm.mjs";
+  signToken, checkToken, checkPassword, sendWhatsApp, sendInstagram, igToken, igConnection, json } from "../lib/crm.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -19,8 +19,19 @@ export default async (req) => {
 
   switch (b.action) {
     case "list":
-      return json({ contacts: await listContacts(), stages: STAGES,
-        connected: { whatsapp: !!(process.env.WA_TOKEN && process.env.WA_PHONE_NUMBER_ID), instagram: !!process.env.IG_TOKEN } });
+      { const ig = await igConnection();
+      return json({ contacts: await listContacts(), stages: STAGES, igUsername: (ig && ig.username) || "",
+        connected: { whatsapp: !!(process.env.WA_TOKEN && process.env.WA_PHONE_NUMBER_ID), instagram: !!(await igToken()) } }); }
+
+    case "igConnectUrl": {
+      // Meta's Unified login: the account owner grants access; no change of business ownership
+      if (!process.env.META_APP_ID || !process.env.IG_CONFIG_ID) return json({ error: "Set META_APP_ID and IG_CONFIG_ID in Netlify first." }, 500);
+      const redirect = "https://pauselife.club/api/meta-connect";
+      const url = `https://www.facebook.com/${process.env.META_API_VERSION || "v25.0"}/dialog/oauth?client_id=${process.env.META_APP_ID}` +
+        `&redirect_uri=${encodeURIComponent(redirect)}&config_id=${process.env.IG_CONFIG_ID}&response_type=code&override_default_response_type=true` +
+        `&state=${encodeURIComponent(signToken(1 / 24))}`;
+      return json({ url });
+    }
 
     case "thread": {
       const c = await getContact(b.id);

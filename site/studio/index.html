@@ -208,6 +208,10 @@ $("lgForm").onsubmit = function(e){
 };
 function signOut(){ token=""; try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} $("app").classList.add("hide"); $("login").classList.remove("hide"); }
 $("signOut").onclick = signOut;
+$("stIg").onclick = function(){
+  if (S.connected.instagram) return;
+  call({ action:"igConnectUrl" }).then(function(d){ location.href = d.url; }).catch(function(e){ alert(e.message); });
+};
 
 // ---------- list ----------
 function loadList(){
@@ -215,6 +219,8 @@ function loadList(){
     S.contacts = d.contacts; S.connected = d.connected;
     if(!S.stages.length){ S.stages = d.stages; $("stFilter").innerHTML += d.stages.map(function(s){ return '<option>'+esc(s)+'</option>'; }).join(""); }
     $("stWa").classList.toggle("ok", !!d.connected.whatsapp); $("stIg").classList.toggle("ok", !!d.connected.instagram);
+    $("stIg").textContent = d.connected.instagram ? (d.igUsername ? "@" + d.igUsername : "Instagram") : "Connect Instagram";
+    $("stIg").style.cursor = d.connected.instagram ? "" : "pointer";
     renderList(); if(S.view==="pipe") renderPipe();
   });
 }
