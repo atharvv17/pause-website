@@ -1,0 +1,62 @@
+// Pause Studio API: login, inbox, thread, update a lead, reply on WhatsApp / Instagram.
+// Env: STUDIO_PASSWORD (required). Optional: STUDIO_SECRET, WA_TOKEN, WA_PHONE_NUMBER_ID, IG_TOKEN.
+import { STAGES, WINDOW_MS, listContacts, getContact, getMessages, updateContact, addMessages, msgId,
+  signToken, checkToken, checkPassword, sendWhatsApp, sendInstagram, json } from "../lib/crm.mjs";
+
+export default async (req) => {
+  if (req.method !== "POST") return json({ error: "POST only" }, 405);
+  let b;
+  try { b = await req.json(); } catch { return json({ error: "Bad JSON" }, 400); }
+
+  if (b.action === "login") {
+    if (!process.env.STUDIO_PASSWORD) return json({ error: "Set STUDIO_PASSWORD in Netlify first." }, 500);
+    if (!checkPassword(b.password)) { await new Promise((r) => setTimeout(r, 800)); return json({ error: "Wrong password" }, 401); }
+    return json({ token: signToken() });
+  }
+
+  const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!checkToken(tok)) return json({ error: "Signed out" }, 401);
+
+  switch (b.action) {
+    case "list":
+      return json({ contacts: await listContacts(), stages: STAGES,
+        connected: { whatsapp: !!(process.env.WA_TOKEN && process.env.WA_PHONE_NUMBER_ID), instagram: !!process.env.IG_TOKEN } });
+
+    case "thread": {
+      const c = await getContact(b.id);
+      if (!c) return json({ error: "Not found" }, 404);
+      return json({ contact: c, messages: await getMessages(b.id) });
+    }
+
+    case "update": {
+      const c = await updateContact(b.id, b.patch || {});
+      return c ? json({ contact: c }) : json({ error: "Not found" }, 404);
+    }
+
+    case "reply": {
+      const c = await getContact(b.id);
+      if (!c) return json({ error: "Not found" }, 404);
+      const text = String(b.text || "").trim().slice(0, 4000);
+      if (!text) return json({ error: "Empty message" }, 400);
+      const ch = b.channel;
+      const lastIn = (c.lastInbound || {})[ch] || 0;
+      if (ch !== "note" && Date.now() - lastIn > WINDOW_MS)
+        return json({ error: "More than 24 hours since this guest last wrote on " + ch + ". Meta only allows a free reply within 24 hours; reach them by email or phone instead." }, 400);
+      try {
+        let extId = "";
+        if (ch === "whatsapp") extId = await sendWhatsApp(c.waId || c.phone, text);
+        else if (ch === "instagram") extId = await sendInstagram(c.igId, text);
+        else if (ch !== "note") return json({ error: "Can't reply on " + ch }, 400);
+        const ts = Date.now();
+        await addMessages(c.id, [{ id: extId || msgId(c.id, ch, ts, text), channel: ch, dir: ch === "note" ? "note" : "out", author: "you", text, ts }]);
+        await updateContact(c.id, { read: true });
+        return json({ ok: true, messages: await getMessages(c.id) });
+      } catch (e) {
+        return json({ error: e.message }, 502);
+      }
+    }
+  }
+  return json({ error: "Unknown action" }, 400);
+};
+
+export const config = { path: "/api/studio" };

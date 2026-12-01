@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pause Studio</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141F4D;--ink2:#1D2B63;--paper:#F3EEE2;--paper2:#FAF7EF;--brass:#AD8B4F;--line:#DFD7C4;--muted:#6E6C63;--text:#1C2544;
+  --wa:#2E7D5B;--ig:#A0466B;--web:#AD8B4F;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Jost',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--text);font:400 14px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+
+/* login */
+#login{height:100%;display:grid;place-items:center;background:var(--ink)}
+.lg{width:min(360px,90vw);text-align:center;color:var(--paper)}
+.seal{width:54px;height:54px;border:1px solid var(--brass);border-radius:50%;display:grid;place-items:center;margin:0 auto 18px}
+.seal:before{content:"";width:12px;height:16px;border-left:2px solid var(--brass);border-right:2px solid var(--brass)}
+.lg h1{font:600 34px/1 var(--serif);margin:0 0 6px;letter-spacing:.02em}
+.lg p{margin:0 0 26px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.lg input{width:100%;padding:13px 18px;border-radius:999px;border:1px solid rgba(173,139,79,.5);background:transparent;color:var(--paper);outline:none}
+.lg input:focus{border-color:var(--brass)}
+.lg button{margin-top:12px;width:100%;padding:13px;border-radius:999px;border:0;background:var(--brass);color:var(--ink);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.lg .err{min-height:20px;margin-top:10px;font-size:13px;color:#E8B4A0}
+
+/* shell */
+#app{height:100%;display:flex;flex-direction:column}
+header{height:58px;flex:none;display:flex;align-items:center;gap:22px;padding:0 22px;background:var(--ink);color:var(--paper)}
+.brand{font:600 22px/1 var(--serif);letter-spacing:.04em}
+.brand small{font:400 10px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--brass);margin-left:8px}
+.tabs{display:flex;gap:4px;margin-left:12px}
+.tabs button{background:none;border:0;color:rgba(243,238,226,.6);padding:8px 14px;border-radius:999px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.tabs button.on{color:var(--ink);background:var(--paper)}
+.status{margin-left:auto;display:flex;gap:14px;font-size:11px;letter-spacing:.08em;color:rgba(243,238,226,.7)}
+.status span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#777;margin-right:6px;vertical-align:1px}
+.status span.ok:before{background:#7CD992}
+header .out{background:none;border:1px solid rgba(173,139,79,.5);color:var(--paper);border-radius:999px;padding:6px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+
+/* inbox */
+#inbox{flex:1;display:grid;grid-template-columns:330px 1fr 300px;min-height:0}
+.col{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.filters{padding:14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px;background:var(--paper2)}
+.filters input,.filters select{width:100%;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;outline:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px}
+.chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.list{overflow:auto;flex:1}
+.item{padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.item:hover{background:var(--paper2)}
+.item.on{background:#fff;box-shadow:inset 3px 0 0 var(--brass)}
+.item .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .tm{font-size:11px;color:var(--muted)}
+.item .lm{grid-column:1/3;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta{grid-column:1/3;display:flex;gap:5px;align-items:center;margin-top:3px}
+.unread{width:8px;height:8px;border-radius:50%;background:var(--brass);display:inline-block;margin-left:6px}
+.ch{font-size:9.5px;letter-spacing:.12em;font-weight:500;padding:2px 6px;border-radius:4px;color:#fff}
+.ch.web{background:var(--web)}.ch.whatsapp{background:var(--wa)}.ch.instagram{background:var(--ig)}.ch.note{background:var(--muted)}
+.stg{font-size:10.5px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:auto}
+.empty{padding:40px 24px;text-align:center;color:var(--muted)}
+.empty h3{font:600 24px/1.2 var(--serif);color:var(--ink);margin:0 0 6px}
+
+/* thread */
+.thead{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--paper2);display:flex;align-items:center;gap:12px}
+.thead h2{font:600 24px/1 var(--serif);margin:0;color:var(--ink)}
+.thead .back{display:none;background:none;border:0;font-size:20px}
+.msgs{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:70%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;position:relative}
+.m.in{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.out{align-self:flex-end;background:var(--ink);color:var(--paper);border-bottom-right-radius:4px}
+.m.note{align-self:center;background:transparent;border:1px dashed var(--brass);color:var(--text);font-size:13px;max-width:85%}
+.m .by{display:flex;gap:6px;align-items:center;font-size:10.5px;opacity:.7;margin-bottom:4px;letter-spacing:.04em}
+.day{align-self:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:8px 0}
+.composer{border-top:1px solid var(--line);padding:12px 16px;background:var(--paper2)}
+.crow{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:12px;color:var(--muted)}
+.crow select{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.win{margin-left:auto}
+.win.open{color:var(--wa)}.win.closed{color:#A24B3A}
+.cin{display:flex;gap:8px}
+.cin textarea{flex:1;resize:none;height:60px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;outline:none}
+.cin textarea:focus{border-color:var(--brass)}
+.cin button{width:96px;border:0;border-radius:14px;background:var(--ink);color:var(--paper);letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.cin button:disabled{opacity:.35;cursor:default}
+.cerr{color:#A24B3A;font-size:12.5px;margin-top:6px;min-height:0}
+.webhint{font-size:12.5px;color:var(--muted);padding:2px 0 8px}
+.webhint a{color:var(--ink)}
+
+/* contact card */
+.card{overflow:auto;padding:20px;background:var(--paper2)}
+.card h3{font:600 26px/1.1 var(--serif);margin:0 0 2px;color:var(--ink)}
+.card .src{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-bottom:16px}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}
+.fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--brass)}
+.fld textarea{min-height:90px;resize:vertical}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 16px}
+.links a{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;text-decoration:none;color:var(--ink);background:#fff}
+.enq{font-size:13px;color:var(--text);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+.saved{font-size:11px;color:var(--wa);height:14px}
+
+/* pipeline */
+#pipe{flex:1;overflow:auto;display:flex;gap:14px;padding:18px;align-items:flex-start}
+.lane{flex:0 0 250px;background:var(--paper2);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;max-height:100%}
+.lane h4{margin:0;padding:12px 14px;font:600 20px/1 var(--serif);color:var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+.lane h4 span{font:400 12px var(--sans);color:var(--muted)}
+.lane .cards{padding:0 10px 10px;display:flex;flex-direction:column;gap:8px;min-height:60px;overflow:auto}
+.lane.drop{outline:2px dashed var(--brass)}
+.kc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:grab}
+.kc .nm{font-weight:500}
+.kc .sub{font-size:12px;color:var(--muted);margin:2px 0 6px}
+
+@media (max-width:1100px){#inbox{grid-template-columns:300px 1fr}.card{display:none}}
+@media (max-width:720px){
+  #inbox{grid-template-columns:1fr}
+  #inbox.open .c-list{display:none}#inbox:not(.open) .c-thread{display:none}
+  .thead .back{display:block}.status{display:none}
+  header{gap:10px;padding:0 12px}.brand small{display:none}.tabs{margin-left:0}.tabs button{padding:7px 10px}
+  header .out{margin-left:auto;padding:6px 10px;font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lg" id="lgForm">
+    <div class="seal"></div>
+    <h1>Pause Studio</h1>
+    <p>For Pathmakers only</p>
+    <input id="pw" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button type="submit">Enter</button>
+    <div class="err" id="lgErr"></div>
+  </form>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <div class="brand">Pause<small>Studio</small></div>
+    <div class="tabs"><button data-view="inbox" class="on">Inbox</button><button data-view="pipe">Pipeline</button></div>
+    <div class="status"><span id="stWeb" class="ok">Website</span><span id="stWa">WhatsApp</span><span id="stIg">Instagram</span></div>
+    <button class="out" id="signOut">Sign out</button>
+  </header>
+
+  <div id="inbox">
+    <div class="col c-list">
+      <div class="filters">
+        <input id="q" placeholder="Search name, email, phone, place">
+        <div class="chips" id="chFilter">
+          <button data-ch="" class="on">All</button><button data-ch="web">Website</button><button data-ch="whatsapp">WhatsApp</button><button data-ch="instagram">Instagram</button><button data-ch="unread">Unread</button>
+        </div>
+        <select id="stFilter"><option value="">Every stage</option></select>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="col c-thread">
+      <div id="noSel" class="empty" style="margin:auto"><h3>All your guests, one place</h3>Choose a conversation on the left.</div>
+      <div id="thread" class="hide" style="display:flex;flex-direction:column;min-height:0;flex:1">
+        <div class="thead"><button class="back" id="back">&larr;</button><h2 id="tName"></h2><span id="tChans"></span></div>
+        <div class="msgs" id="msgs"></div>
+        <div class="composer">
+          <div class="crow"><span>Reply on</span><select id="via"></select><span class="win" id="win"></span></div>
+          <div class="webhint hide" id="webHint"></div>
+          <div class="cin"><textarea id="txt" placeholder="Write to the guest"></textarea><button id="sendBtn">Send</button></div>
+          <div class="cerr" id="cerr"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col card" id="card"></div>
+  </div>
+
+  <div id="pipe" class="hide"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var API = "/api/studio", TOKEN_KEY = "pause_studio_token";
+var token = ""; try { token = localStorage.getItem(TOKEN_KEY) || ""; } catch(e){}
+var S = { contacts: [], stages: [], connected: {}, sel: null, contact: null, messages: [], ch: "", stage: "", q: "", view: "inbox" };
+var $ = function(id){ return document.getElementById(id); };
+var CH = { web: "WEB", whatsapp: "WA", instagram: "IG", note: "NOTE" };
+var CHNAME = { web: "Website", whatsapp: "WhatsApp", instagram: "Instagram", note: "Internal note" };
+
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function ago(ts){ if(!ts) return ""; var d=(Date.now()-ts)/1000; if(d<60) return "now"; if(d<3600) return Math.floor(d/60)+"m"; if(d<86400) return Math.floor(d/3600)+"h";
+  var dt=new Date(ts); return dt.toLocaleDateString(undefined,{day:"numeric",month:"short"}); }
+function label(c){ return c.name || (c.igUsername ? "@"+c.igUsername : "") || c.phone || c.email || "Website guest"; }
+
+function call(body){
+  return fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer "+token }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json().then(function(d){ if(r.status===401 && body.action!=="login"){ signOut(); } if(!r.ok) throw new Error(d.error || r.status); return d; }); });
+}
+
+// ---------- login ----------
+$("lgForm").onsubmit = function(e){
+  e.preventDefault(); $("lgErr").textContent = "";
+  call({ action:"login", password: $("pw").value }).then(function(d){
+    token = d.token; try{ localStorage.setItem(TOKEN_KEY, token); }catch(e){}
+    $("pw").value = ""; start();
+  }).catch(function(e){ $("lgErr").textContent = e.message; });
+};
+function signOut(){ token=""; try{ localStorage.removeItem(TOKEN_KEY); }catch(e){} $("app").classList.add("hide"); $("login").classList.remove("hide"); }
+$("signOut").onclick = signOut;
+
+// ---------- list ----------
+function loadList(){
+  return call({ action:"list" }).then(function(d){
+    S.contacts = d.contacts; S.connected = d.connected;
+    if(!S.stages.length){ S.stages = d.stages; $("stFilter").innerHTML += d.stages.map(function(s){ return '<option>'+esc(s)+'</option>'; }).join(""); }
+    $("stWa").classList.toggle("ok", !!d.connected.whatsapp); $("stIg").classList.toggle("ok", !!d.connected.instagram);
+    renderList(); if(S.view==="pipe") renderPipe();
+  });
+}
+function filtered(){
+  var q = S.q.toLowerCase();
+  return S.contacts.filter(function(c){
+    if(S.ch==="unread" && !c.unread) return false;
+    if(S.ch && S.ch!=="unread" && c.channels.indexOf(S.ch)<0) return false;
+    if(S.stage && c.stage!==S.stage) return false;
+    if(q && [c.name,c.email,c.phone,c.igUsername,c.destination,c.interest].join(" ").toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+}
+function badges(chs){ return (chs||[]).map(function(ch){ return '<span class="ch '+ch+'">'+CH[ch]+'</span>'; }).join(""); }
+function renderList(){
+  var rows = filtered();
+  $("list").innerHTML = rows.length ? rows.map(function(c){
+    var last = c.last ? (c.last.dir==="out" ? "You: " : "") + c.last.text : (c.interest || "New lead");
+    return '<div class="item'+(c.id===S.sel?' on':'')+'" data-id="'+esc(c.id)+'">'+
+      '<div class="nm">'+esc(label(c))+(c.unread?'<span class="unread"></span>':'')+'</div><div class="tm">'+ago(c.last?c.last.ts:c.updatedAt)+'</div>'+
+      '<div class="lm">'+esc(last)+'</div><div class="meta">'+badges(c.channels)+'<span class="stg">'+esc(c.stage)+'</span></div></div>';
+  }).join("") : '<div class="empty"><h3>Nothing here yet</h3>New conversations from the Keeper, WhatsApp and Instagram appear here.</div>';
+}
+$("list").onclick = function(e){ var it = e.target.closest(".item"); if(it) openThread(it.getAttribute("data-id")); };
+$("q").oninput = function(){ S.q = this.value; renderList(); };
+$("stFilter").onchange = function(){ S.stage = this.value; renderList(); };
+$("chFilter").onclick = function(e){ var b=e.target.closest("button"); if(!b) return;
+  [].forEach.call(this.children, function(x){ x.classList.toggle("on", x===b); }); S.ch = b.getAttribute("data-ch"); renderList(); };
+
+// ---------- thread ----------
+function openThread(id){
+  S.sel = id; $("inbox").classList.add("open"); renderList();
+  return call({ action:"thread", id:id }).then(function(d){
+    S.contact = d.contact; S.messages = d.messages; renderThread(true); renderCard();
+    if(d.contact.unread) call({ action:"update", id:id, patch:{ read:true } }).then(loadList);
+  });
+}
+$("back").onclick = function(){ $("inbox").classList.remove("open"); };
+
+function renderThread(scroll){
+  var c = S.contact; if(!c) return;
+  $("noSel").classList.add("hide"); $("thread").classList.remove("hide");
+  $("tName").textContent = label(c); $("tChans").innerHTML = badges(c.channels);
+  var html = "", lastDay = "";
+  S.messages.forEach(function(m){
+    var day = new Date(m.ts).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+    if(day!==lastDay){ html += '<div class="day">'+esc(day)+'</div>'; lastDay = day; }
+    var time = new Date(m.ts).toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+    html += '<div class="m '+(m.dir==="note"?"note":m.dir)+'"><div class="by"><span class="ch '+m.channel+'">'+CH[m.channel]+'</span>'+esc(m.author||"")+' &middot; '+time+'</div>'+esc(m.text)+'</div>';
+  });
+  var box = $("msgs"), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.innerHTML = html || '<div class="empty">No messages yet.</div>';
+  if(scroll || atBottom) box.scrollTop = box.scrollHeight;
+
+  // reply options: channels this guest is on and that are connected; internal note always
+  var opts = [];
+  if(c.channels.indexOf("whatsapp")>=0 || c.waId) opts.push("whatsapp");
+  if(c.channels.indexOf("instagram")>=0 && c.igId) opts.push("instagram");
+  opts.push("note");
+  var cur = $("via").value;
+  $("via").innerHTML = opts.map(function(o){ return '<option value="'+o+'">'+CHNAME[o]+'</option>'; }).join("");
+  if(opts.indexOf(cur)>=0) $("via").value = cur;
+  updateWindow();
+}
+function updateWindow(){
+  var c = S.contact, via = $("via").value, w = $("win"), hint = $("webHint");
+  $("cerr").textContent = "";
+  var links = [];
+  if(c.email) links.push('<a href="mailto:'+esc(c.email)+'?subject='+encodeURIComponent("Your Pause enquiry")+'">Email '+esc(c.email)+'</a>');
+  if(c.phone) links.push('<a target="_blank" rel="noopener" href="https://wa.me/'+esc(String(c.phone).replace(/\D/g,""))+'">WhatsApp from your phone</a>');
+  hint.classList.toggle("hide", !(c.channels.length===1 && c.channels[0]==="web"));
+  hint.innerHTML = "Website guests can't be messaged back in the chat. " + (links.length ? "Reach them by " + links.join(" or ") + "." : "They didn't leave contact details.");
+  if(via==="note"){ w.textContent = "Only your team sees notes"; w.className="win"; $("sendBtn").disabled=false; $("txt").placeholder="Add an internal note"; return; }
+  $("txt").placeholder = "Write to the guest on " + CHNAME[via];
+  var last = (c.lastInbound||{})[via] || 0, left = last + 864e5 - Date.now();
+  var conn = S.connected[via];
+  if(!conn){ w.textContent = CHNAME[via]+" not connected yet"; w.className="win closed"; $("sendBtn").disabled=true; return; }
+  if(left>0){ w.textContent = "Reply window open, " + Math.max(1,Math.floor(left/36e5)) + "h left"; w.className="win open"; $("sendBtn").disabled=false; }
+  else { w.textContent = "24-hour window closed"; w.className="win closed"; $("sendBtn").disabled=true; }
+}
+$("via").onchange = updateWindow;
+$("sendBtn").onclick = function(){
+  var text = $("txt").value.trim(); if(!text || !S.contact) return;
+  var btn = this; btn.disabled = true; $("cerr").textContent = "";
+  call({ action:"reply", id:S.contact.id, channel:$("via").value, text:text }).then(function(d){
+    $("txt").value = ""; S.messages = d.messages; renderThread(true); loadList();
+  }).catch(function(e){ $("cerr").textContent = e.message; }).then(function(){ updateWindow(); });
+};
+$("txt").onkeydown = function(e){ if(e.key==="Enter" && (e.metaKey||e.ctrlKey)) $("sendBtn").click(); };
+
+// ---------- contact card ----------
+var FIELDS = [["name","Name"],["email","Email"],["phone","Phone"],["interest","Interested in"],["destination","Destination"],["dates","Dates"],["party","Party"],["value","Value (USD)"]];
+function renderCard(){
+  var c = S.contact; if(!c) return;
+  var links = [];
+  if(c.email) links.push('<a href="mailto:'+esc(c.email)+'">Email</a>');
+  if(c.phone) links.push('<a href="tel:'+esc(c.phone)+'">Call</a>','<a target="_blank" rel="noopener" href="https://wa.me/'+esc(String(c.phone).replace(/\D/g,""))+'">WhatsApp</a>');
+  if(c.igUsername) links.push('<a target="_blank" rel="noopener" href="https://instagram.com/'+esc(c.igUsername)+'">@'+esc(c.igUsername)+'</a>');
+  $("card").innerHTML =
+    '<h3>'+esc(label(c))+'</h3><div class="src">'+esc(c.source || (c.channels||[]).map(function(x){return CHNAME[x];}).join(" · "))+' &middot; since '+esc(new Date(c.createdAt).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))+'</div>'+
+    '<div class="links">'+links.join("")+'</div>'+
+    '<div class="fld"><label>Stage</label><select data-k="stage">'+S.stages.map(function(s){ return '<option'+(s===c.stage?' selected':'')+'>'+esc(s)+'</option>'; }).join("")+'</select></div>'+
+    FIELDS.map(function(f){ return '<div class="fld"><label>'+f[1]+'</label><input data-k="'+f[0]+'" value="'+esc(c[f[0]]||"")+'"></div>'; }).join("")+
+    (c.enquiryNotes ? '<div class="fld"><label>From the enquiry</label><div class="enq">'+esc(c.enquiryNotes)+'</div></div>' : '')+
+    '<div class="fld"><label>Pathmaker notes</label><textarea data-k="notes" placeholder="Private to the team">'+esc(c.notes||"")+'</textarea></div><div class="saved" id="savedMsg"></div>';
+}
+$("card").addEventListener("change", function(e){
+  var k = e.target.getAttribute("data-k"); if(!k || !S.contact) return;
+  var patch = {}; patch[k] = e.target.value;
+  call({ action:"update", id:S.contact.id, patch:patch }).then(function(d){
+    S.contact = d.contact; $("savedMsg").textContent = "Saved"; setTimeout(function(){ var s=$("savedMsg"); if(s) s.textContent=""; }, 1500);
+    if(k==="name") renderThread(); loadList();
+  }).catch(function(err){ $("savedMsg").textContent = err.message; });
+});
+
+// ---------- pipeline ----------
+function renderPipe(){
+  $("pipe").innerHTML = S.stages.map(function(st){
+    var cs = S.contacts.filter(function(c){ return c.stage===st; });
+    return '<div class="lane" data-stage="'+esc(st)+'"><h4>'+esc(st)+'<span>'+cs.length+'</span></h4><div class="cards">'+
+      cs.map(function(c){ return '<div class="kc" draggable="true" data-id="'+esc(c.id)+'"><div class="nm">'+esc(label(c))+'</div>'+
+        '<div class="sub">'+esc([c.interest,c.destination].filter(Boolean).join(" · ") || "Enquiry")+'</div>'+badges(c.channels)+'</div>'; }).join("")+'</div></div>';
+  }).join("");
+}
+var dragId = null;
+$("pipe").addEventListener("dragstart", function(e){ var k=e.target.closest(".kc"); if(k){ dragId=k.getAttribute("data-id"); e.dataTransfer.effectAllowed="move"; } });
+$("pipe").addEventListener("dragover", function(e){ var l=e.target.closest(".lane"); if(l&&dragId){ e.preventDefault(); l.classList.add("drop"); } });
+$("pipe").addEventListener("dragleave", function(e){ var l=e.target.closest(".lane"); if(l) l.classList.remove("drop"); });
+$("pipe").addEventListener("drop", function(e){
+  var l=e.target.closest(".lane"); if(!l||!dragId) return; e.preventDefault(); l.classList.remove("drop");
+  var st=l.getAttribute("data-stage"), c=S.contacts.find(function(x){return x.id===dragId;});
+  if(c){ c.stage=st; renderPipe(); call({ action:"update", id:dragId, patch:{ stage:st } }).then(loadList); }
+  dragId=null;
+});
+$("pipe").addEventListener("click", function(e){ var k=e.target.closest(".kc"); if(k){ setView("inbox"); openThread(k.getAttribute("data-id")); } });
+
+function setView(v){
+  S.view = v;
+  [].forEach.call(document.querySelectorAll(".tabs button"), function(b){ b.classList.toggle("on", b.getAttribute("data-view")===v); });
+  $("inbox").classList.toggle("hide", v!=="inbox"); $("pipe").classList.toggle("hide", v!=="pipe");
+  if(v==="pipe") renderPipe();
+}
+document.querySelector(".tabs").onclick = function(e){ var b=e.target.closest("button"); if(b) setView(b.getAttribute("data-view")); };
+
+// ---------- start + live refresh ----------
+var timer;
+function start(){
+  $("login").classList.add("hide"); $("app").classList.remove("hide");
+  loadList().catch(function(){});
+  clearInterval(timer);
+  timer = setInterval(function(){
+    if(document.hidden || !token) return;
+    loadList().catch(function(){});
+    if(S.sel) call({ action:"thread", id:S.sel }).then(function(d){
+      if(d.messages.length !== S.messages.length){ S.messages = d.messages; S.contact = d.contact; renderThread();
+        if(d.contact.unread) call({ action:"update", id:S.sel, patch:{ read:true } }).catch(function(){}); }
+    }).catch(function(){});
+  }, 12000);
+}
+if(token) start();
+})();
+</script>
+</body>
+</html>

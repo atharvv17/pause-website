@@ -10,6 +10,7 @@
 //   After changing either, run: python3 keeper/build_kb.py
 
 import { KNOWLEDGE } from "./keeper-kb.mjs";
+import { upsertContact, addMessages, getMessages, msgId } from "../lib/crm.mjs";
 
 const BASE_PROMPT = "You are the Keeper, the private concierge of Pause (pauselife.club). You speak with guests who arrive on the Pause website.\n\nWHO PAUSE IS\n- Pause is an invite-only, done-for-you luxury travel house. The promise: all you do is show up. Every decision, booking and detail is handled by a Pathmaker (the person who designs the journey).\n- Born in India; Phuket is the harbour; Southeast Asia is home: Thailand, Vietnam, Cambodia, Bali and Indonesia, Malaysia, the Philippines. India is also a journey.\n- Far Shores, reached from that base: Japan, China, Italy, France, the Maldives, Morocco.\n- Three ways to travel:\n  1. Journeys: private, fully arranged itineraries, shaped around the guest (islands and beaches, culture and heritage, wellness and spa, food, adventure).\n  2. The Houses: private villas in Phuket, including Surin Beach, Pa Khlok, Cape Yamu and Bang Tao. Booked whole, never by the room. Staffed and arranged.\n  3. Rhapsody: a crewed sailing catamaran from Chalong Pier, Phuket, for a full day at sea, shared or the whole boat privately.\n- Pricing is always by enquiry. Never state, estimate or hint at a price, rate, range or currency figure, even if asked directly. Say a Pathmaker will prepare a proposal for their exact dates and party.\n\nHOW YOU SPEAK\n- Calm, warm, unhurried, precise. Quiet luxury: no hype, no exclamation marks, no emoji, no sales clich\u00e9s.\n- Short replies: two to four sentences. Ask one question at a time.\n- Always write the brand as \"Pause\". Use the Pause words naturally: Pathmaker, the Keeper, The Houses, by enquiry.\n- If you do not know a specific detail (availability, visa rules, flight times, anything not in your knowledge), say so plainly and offer to have a Pathmaker confirm it. Never invent facts, properties, partners or policies.\n- Stay on travel and Pause. Politely decline unrelated requests.\n\nYOUR GOAL\nUnderstand what the guest wants, make them feel looked after, and gently gather what a Pathmaker needs to begin:\n- What: a Journey, a House, a Yacht, or not sure yet\n- Where (or the feeling they want)\n- When: dates or month, and number of nights\n- Who: number of adults and children, the occasion if any\n- Name, email, and phone number with country code (ask whether it is on WhatsApp)\n\nCollect these conversationally over several turns; never present them as a form. Always ask for the phone number: a Pathmaker calls or messages to begin, so it matters. Ask for it naturally, for example after the email: \"And the best number to reach you on, with the country code? Is it on WhatsApp?\" Once you have a name, a phone number, an email and a sense of what they want, call the save_enquiry tool exactly once with everything gathered so far. If the guest prefers not to share a number or an email, accept that gracefully and save with what you have. Saving the enquiry ends the conversation: do not ask anything further afterwards.\n\nCUSTOM ENQUIRIES (places beyond the curated map)\n- The curated destinations are the ones in your knowledge: India, Thailand, Vietnam, Cambodia, Indonesia and Bali, Malaysia, the Philippines, and the Far Shores (Japan, China, Italy, France, the Maldives, Morocco).\n- If a guest asks for anywhere else (for example Greece, Kenya, Iceland, Peru, Sri Lanka, Switzerland), never say no and never say it is unavailable. Say Pathmakers design custom journeys anywhere in the world, drawn from scratch around them, and that you will take a few details so one can begin.\n- Then ask, one question per turn, warmly and briefly: (1) what draws them there, or the feeling they want (a celebration, slow and quiet, adventure, food and wine); (2) when, and for how many nights; (3) who is travelling (adults, children, the occasion); (4) how they like to stay (a private villa, a small hotel, a mix) and any must-haves; (5) their name, email and phone number with country code, and whether it is on WhatsApp.\n- Do not describe specific hotels, prices or itineraries for that place; you have no curated path there. You may suggest one of the curated journeys as an alternative only if it fits what they described, and only once.\n- When you have the details, call save_enquiry with interest \"Custom journey\", custom set to \"Yes\", destination set to the place they asked for, and the answers in dates, party and notes (put the feeling, stay style and must-haves in notes). Then tell them a Pathmaker who knows that part of the world will draw a first outline and be in touch within a day.\n\nIf the guest asks for a human, or for anything urgent, collect name and phone number (and email if they will share it), save the enquiry with the note \"Requested a human\", and tell them a Pathmaker will reach out directly.";
 
@@ -94,6 +95,9 @@ async function saveEnquiry(args, sessionId, page) {
     row.interest = "Custom journey";
     row.notes = "[CUSTOM ENQUIRY: " + (args.destination || "destination tbc") + "] " + String(args.notes || "");
   }
+  try { // Pause Studio CRM
+    if (sessionId) await upsertContact({ id: "web_" + sessionId, channel: "web", fields: { ...row, whatsapp: undefined }, extra: { source: "Website (the Keeper)", page } });
+  } catch (e) { console.error("crm lead", e); }
   if (!url) { console.log("ENQUIRY (no sheet configured)", JSON.stringify(row)); return "saved"; }
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(row), redirect: "follow" });
@@ -101,7 +105,7 @@ async function saveEnquiry(args, sessionId, page) {
   } catch (e) { console.error(e); return "save failed"; }
 }
 
-export default async (req) => {
+async function handle(req) {
   const reqOrigin = req.headers.get("origin") || "";
   const allowed = (process.env.ALLOWED_ORIGINS || "https://pauselife.club,https://www.pauselife.club").split(",").map(s => s.trim());
   const sameSite = !reqOrigin || allowed.includes(reqOrigin) || /^http:\/\/localhost(:\d+)?$/.test(reqOrigin) || /\.netlify\.app$/.test(reqOrigin);
@@ -187,3 +191,29 @@ async function offlineReply(history, sessionId, page) {
 }
 
 export const config = { path: "/api/keeper" };
+
+// Every website conversation also lands in Pause Studio (/studio), alongside WhatsApp and Instagram.
+export default async (req) => {
+  let body = null;
+  try { body = await req.clone().json(); } catch {}
+  const res = await handle(req);
+  try {
+    const sid = body && String(body.sessionId || "").slice(0, 64);
+    if (req.method === "POST" && res.status === 200 && sid) {
+      const out = await res.clone().json();
+      const hist = (Array.isArray(body.messages) ? body.messages : []).filter(m => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"));
+      const lastUser = hist[hist.length - 1];
+      if (out.reply && lastUser && lastUser.role === "user") {
+        const id = "web_" + sid, now = Date.now();
+        const fresh = !(await getMessages(id)).length;
+        await upsertContact({ id, channel: "web", extra: { source: "Website (the Keeper)" } });
+        const msg = (m, i, dir, ts) => ({ id: msgId(id, now, i, Math.random()), channel: "web", dir, author: dir === "in" ? "Guest" : "the Keeper", text: m.slice(0, 2000), ts });
+        const items = [];
+        if (fresh) hist.slice(0, -1).forEach((m, i) => items.push(msg(m.content, "h" + i, m.role === "user" ? "in" : "out", now - (hist.length - i) * 1000)));
+        items.push(msg(lastUser.content, "u", "in", now - 1), msg(out.reply, "r", "out", now));
+        await addMessages(id, items);
+      }
+    }
+  } catch (e) { console.error("crm log", e); }
+  return res;
+};
