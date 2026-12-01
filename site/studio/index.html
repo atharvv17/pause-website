@@ -191,7 +191,8 @@ var CHNAME = { web: "Website", whatsapp: "WhatsApp", instagram: "Instagram", not
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function ago(ts){ if(!ts) return ""; var d=(Date.now()-ts)/1000; if(d<60) return "now"; if(d<3600) return Math.floor(d/60)+"m"; if(d<86400) return Math.floor(d/3600)+"h";
   var dt=new Date(ts); return dt.toLocaleDateString(undefined,{day:"numeric",month:"short"}); }
-function label(c){ return c.name || (c.igUsername ? "@"+c.igUsername : "") || c.phone || c.email || "Website guest"; }
+function label(c){ return c.name || (c.igUsername ? "@"+c.igUsername : "") || c.phone || c.email ||
+  ((c.channels||[]).indexOf("instagram")>=0 ? "Instagram guest" : (c.channels||[]).indexOf("whatsapp")>=0 ? "WhatsApp guest" : "Website guest"); }
 
 function call(body){
   return fetch(API, { method:"POST", headers:{ "Content-Type":"application/json", Authorization:"Bearer "+token }, body: JSON.stringify(body) })
@@ -219,7 +220,7 @@ function loadList(){
     S.contacts = d.contacts; S.connected = d.connected;
     if(!S.stages.length){ S.stages = d.stages; $("stFilter").innerHTML += d.stages.map(function(s){ return '<option>'+esc(s)+'</option>'; }).join(""); }
     $("stWa").classList.toggle("ok", !!d.connected.whatsapp); $("stIg").classList.toggle("ok", !!d.connected.instagram);
-    $("stIg").textContent = d.connected.instagram ? (d.igUsername ? "@" + d.igUsername : "Instagram") : "Connect Instagram";
+    $("stIg").textContent = d.connected.instagram ? (d.igUsername ? "@" + d.igUsername : "Instagram") : "Instagram";
     $("stIg").style.cursor = d.connected.instagram ? "" : "pointer";
     renderList(); if(S.view==="pipe") renderPipe();
   });

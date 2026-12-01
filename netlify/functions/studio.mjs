@@ -23,6 +23,19 @@ export default async (req) => {
       return json({ contacts: await listContacts(), stages: STAGES, igUsername: (ig && ig.username) || "",
         connected: { whatsapp: !!(process.env.WA_TOKEN && process.env.WA_PHONE_NUMBER_ID), instagram: !!(await igToken()) } }); }
 
+    case "igSubscribe": {
+      // Switch on Instagram message webhooks for the connected account (business token + IG_ID)
+      const tok = await igToken();
+      const ig = await igConnection();
+      const igId = (ig && ig.igId) || process.env.IG_ID;
+      if (!tok || !igId) return json({ error: "IG_TOKEN and IG_ID are needed first." }, 400);
+      const v = process.env.META_API_VERSION || "v23.0";
+      const r = await fetch(`https://graph.facebook.com/${v}/${igId}/subscribed_apps?subscribed_fields=messages`, { method: "POST", headers: { Authorization: "Bearer " + tok } });
+      const d = await r.json().catch(() => ({}));
+      const who = await fetch(`https://graph.facebook.com/${v}/${igId}?fields=username`, { headers: { Authorization: "Bearer " + tok } }).then((x) => x.json()).catch(() => ({}));
+      return json({ status: r.status, result: d, username: who.username || null, lookupError: who.error ? who.error.message : null });
+    }
+
     case "igConnectUrl": {
       // Meta's Unified login: the account owner grants access; no change of business ownership
       if (!process.env.META_APP_ID || !process.env.IG_CONFIG_ID) return json({ error: "Set META_APP_ID and IG_CONFIG_ID in Netlify first." }, 500);
