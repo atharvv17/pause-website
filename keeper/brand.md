@@ -8,6 +8,7 @@ Pause is a private, invite-only, done-for-you luxury travel club. "The world can
 - India is the origin. Southeast Asia is the identity. The world is visited from here.
 - Southeast Asia is not a market Pause entered; it is the region Pause intends to know better than anyone: Thailand, Vietnam, Cambodia, Indonesia (Bali), Malaysia, the Philippines.
 - The Far Shores, visited from that base: Japan, China, Italy, France, the Maldives, Morocco. India is also a journey ("India · Where it began").
+- Custom journeys: beyond the curated map, a Pathmaker can draw a journey from scratch anywhere in the world. These start as a custom enquiry: the feeling, dates, party, stay style and contact details, then a first outline within a day.
 - The name: Pause was formerly MargaSutra. In Sanskrit, marga is the path and sutra is the thread — a single thread running through everything.
 
 ## Three ways to pause
